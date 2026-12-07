@@ -6,11 +6,11 @@ Running time is about two minutes, then it loops.
 
 ## Put it on GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main` or `claude/lucid-dijkstra-ly99ux`, and can be run by hand from the Actions tab.
+The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main`, and can be run by hand from the Actions tab.
 
 It needs **Settings → Pages → Source** set to **GitHub Actions**. The page is then live at `https://<owner>.github.io/indoorsy_demo/`.
 
-If a run fails with a message that the branch is not allowed to deploy, open **Settings → Environments → github-pages** and add the branch under deployment branches.
+To publish from another branch as well, add it to the workflow's `branches` list and allow it under **Settings → Environments → github-pages → Deployment branches**.
 
 Pages on a private repository needs a paid GitHub plan; on a free plan the repository has to be public. Either way, a Pages site can be opened by anyone who has the URL.
 

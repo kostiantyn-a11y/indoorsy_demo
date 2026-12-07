@@ -2,7 +2,7 @@ name: Deploy trailer to GitHub Pages
 
 on:
   push:
-    branches: [main, claude/lucid-dijkstra-ly99ux]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
