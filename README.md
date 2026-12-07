@@ -2,7 +2,7 @@
 
 A looping, auto-playing trailer page for Indoorsy, built for an iPad Pro in landscape. It is a web page, not a video: one HTML file, one stylesheet, one script, no build step and nothing loaded from other hosts.
 
-Running time is about 1 min 56 s, then it loops.
+Running time is about two minutes, then it loops.
 
 ## Put it on GitHub Pages
 

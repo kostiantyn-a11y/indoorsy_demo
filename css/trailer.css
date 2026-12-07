@@ -199,7 +199,24 @@ img { display: block; -webkit-user-drag: none; }
 .corner.bl { left: 46px; bottom: calc(var(--bar) + 30px); transform: scaleY(-1); }
 .corner.br { right: 46px; bottom: calc(var(--bar) + 30px); transform: scaleY(-1); }
 .wordmark { width: 940px; height: auto; visibility: hidden; will-change: transform; }
-#logo-pre { margin-bottom: 26px; }
+#knock { position: absolute; inset: 0; visibility: hidden; perspective: 1700px; }
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #0b3a2f 0%, var(--forest) 55%, #05201a 100%);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; will-change: transform;
+}
+.door.dl { left: 0; transform-origin: 0 50%; box-shadow: inset -3px 0 0 rgba(0,0,0,.55); }
+.door.dr { right: 0; transform-origin: 100% 50%; box-shadow: inset 3px 0 0 rgba(0,0,0,.55); }
+.door::before { content: ""; position: absolute; left: 46px; right: 46px; top: calc(var(--bar) + 40px); bottom: calc(var(--bar) + 40px); border: 3px solid rgba(253,243,174,.16); border-radius: 10px; }
+.door::after { content: ""; position: absolute; top: 50%; width: 38px; height: 38px; margin-top: 150px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c2, #d8b55a 60%, #8a6a22); box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+.door.dl::after { right: 70px; }
+.door.dr::after { left: 70px; }
+.door .slam { position: relative; }
+.door .slam .ln { margin-inline: auto; overflow: visible; }
+.door.dr .slam { color: var(--pink); }
+.rap { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; border-radius: 50%; border: 7px solid rgba(253,243,174,.75); visibility: hidden; will-change: transform, opacity; }
+.door.dr .rap { border-color: rgba(248,128,134,.8); }
+.seam { position: absolute; left: 50%; top: var(--bar); bottom: var(--bar); width: 6px; margin-left: -3px; background: #fff6c2; box-shadow: 0 0 26px 10px rgba(253,243,174,.75), 0 0 90px 30px rgba(253,243,174,.35); visibility: hidden; will-change: transform, opacity; }
 #logo-tag { margin-top: 34px; }
 #logo-sub { margin-top: 34px; font-size: 40px; color: rgba(247,243,222,.9); }
 

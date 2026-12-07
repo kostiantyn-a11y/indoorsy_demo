@@ -259,25 +259,49 @@
       subIn(tl, $('#cpi-joke'), 8.8);
     }),
 
-    turn: () => scene('#s-turn', 12.2, tl => {
+    turn: () => scene('#s-turn', 14.3, tl => {
       kenburns(tl, '#turn-shot .bg', { scale: 1.14, x: 200 }, { scale: 1.06, x: -50 }, 6.9);
       subIn(tl, $('#turn-l1'), .45);
       subOut(tl, '#turn-l1', 2.35);
       subIn(tl, $('#turn-l2'), 2.6);
       subOut(tl, '#turn-l2', 4.6);
       subIn(tl, $('#turn-l3'), 4.85, { s: .08 });
+      // knock, knock: a pair of doors, one rap on each
+      const K = 6.9;
+      on(tl, '#turn-logo', K); on(tl, '#knock', K);
+      off(tl, '#turn-l3', K);
+      [['.dl', K + .2, 1], ['.dr', K + .9, -1]].forEach(([d, at, dir]) => {
+        const door = $('#knock ' + d);
+        on(tl, $('.slam', door), at);
+        ft(tl, $('.in', door), { scale: 2.1 }, { scale: 1, duration: .26, ease: 'expo.out' }, at);
+        shake(tl, at + .03, 20);
+        if (!RM) {
+          // the door gives a little under the knuckles
+          tl.to(door, { keyframes: [{ rotationY: dir * 3.5, duration: .07 }, { rotationY: 0, duration: .3, ease: 'elastic.out(1.2,.4)' }] }, at + .02);
+          $$('.rap', door).forEach((ring, i) => {
+            tl.fromTo(ring, { autoAlpha: .9, scale: .25 }, { autoAlpha: 0, scale: 1.9 + i * .5, duration: .6 + i * .15, ease: 'power2.out', ...NR }, at + .03 + i * .09);
+          });
+        }
+      });
+      // light under the door, then it opens on the logo
+      const O = K + 2.0;
+      ft(tl, '#knock .seam', { autoAlpha: 0, scaleY: 0 }, { autoAlpha: 1, scaleY: 1, duration: .4, ease: 'power2.out' }, O - .5);
+      if (RM) tl.to('#knock', { autoAlpha: 0, duration: .5 }, O);
+      else {
+        tl.to('#knock .dl', { rotationY: 96, duration: 1.05, ease: 'power3.inOut' }, O);
+        tl.to('#knock .dr', { rotationY: -96, duration: 1.05, ease: 'power3.inOut' }, O);
+        tl.to('#knock .seam', { autoAlpha: 0, scaleX: 40, duration: .5, ease: 'power2.in' }, O);
+      }
+      off(tl, '#knock', O + 1.1);
       // logo sting
-      on(tl, '#turn-logo', 6.9);
-      off(tl, '#turn-l3', 6.9);
-      ft(tl, '#turn-logo .glow', { autoAlpha: 0, scale: .5 }, { autoAlpha: 1, scale: 1, duration: 2.4, ease: 'power2.out' }, 6.9);
-      ft(tl, '#turn-logo .corner', { autoAlpha: 0 }, { autoAlpha: .9, duration: .8, stagger: .08 }, 7.1);
-      fadeUp(tl, '#logo-pre', 7.0, { d: .4 });
-      on(tl, '#logo-mark', 7.3);
-      if (RM) ft(tl, '#logo-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, 7.3);
-      else ft(tl, '#logo-mark', { clipPath: 'inset(0% 100% 0% 0%)', scale: .94 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.2, ease: 'power3.inOut' }, 7.3);
-      kenburns(tl, '#logo-mark', { scale: 1 }, { scale: 1.05 }, 3.7, 8.5);
-      typeOn(tl, $('#logo-tag'), 8.45, .028);
-      subIn(tl, $('#logo-sub'), 9.3);
+      ft(tl, '#turn-logo .glow', { autoAlpha: 0, scale: .5 }, { autoAlpha: 1, scale: 1, duration: 2.4, ease: 'power2.out' }, O);
+      ft(tl, '#turn-logo .corner', { autoAlpha: 0 }, { autoAlpha: .9, duration: .8, stagger: .08 }, O + .45);
+      on(tl, '#logo-mark', O + .45);
+      if (RM) ft(tl, '#logo-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, O + .45);
+      else ft(tl, '#logo-mark', { clipPath: 'inset(0% 100% 0% 0%)', scale: .94 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.2, ease: 'power3.inOut' }, O + .45);
+      kenburns(tl, '#logo-mark', { scale: 1 }, { scale: 1.05 }, 3.7, O + 1.65);
+      typeOn(tl, $('#logo-tag'), O + 1.6, .028);
+      subIn(tl, $('#logo-sub'), O + 2.45);
     }),
 
     vignette: (sel, dur = 6.3) => scene(sel, dur, (tl, el) => {
