@@ -81,6 +81,7 @@
 
   const splits = new WeakMap();
   function split(el, type) {
+    if (!el) return { words: [], chars: [] };   // markup and script out of step: skip, don't stall the loader
     let s = splits.get(el);
     if (!s) { s = new SplitText(el, { type }); splits.set(el, s); }
     return s;

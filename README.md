@@ -41,6 +41,7 @@ Scene names, in order: `rating`, `open`, `problem`, `turn`, `events`, `forum`, `
 - **Copy** lives in `index.html`, one `<section class="scene">` per scene. Big headlines are `<h2 class="slam" data-fit="each">` with one `<span class="ln">` per line; every line is scaled to the width in `data-w`, so a longer line simply gets smaller type.
 - **Timing and motion** live in `js/trailer.js`, one function per scene in the `scenes` object. Scene lengths are the second argument of each `scene(...)` call.
 - **Colours and layout** live in `css/trailer.css`. The stage is a fixed 1366 × 1024 canvas that is scaled to fit the screen.
+- After changing the stylesheet or the script, raise the `?v=` number on both in `index.html`. Browsers keep those two files for a while, and the number makes them fetch the new pair together with the new page.
 - The QR code and the address on the last card point at `https://getindoorsy.com/`. To change the QR, replace `assets/brand/qr.svg`.
 
 To preview on a computer, open `index.html` in a browser.
