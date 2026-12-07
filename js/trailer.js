@@ -187,6 +187,9 @@
 
   /* ── scenes ────────────────────────────────────────────── */
 
+  // Closing sequence: card A from 0, card B from `b`, the logo on the tree from `logo`.
+  const TITLE = { b: 3.0, logo: 6.1, len: 16.6 };
+
   const scenes = {
 
     rating: () => scene('#s-rating', 4.6, tl => {
@@ -418,18 +421,39 @@
       subIn(tl, $('#club-l3'), 11.3, { s: .09 });
     }),
 
-    title: () => scene('#s-title', 10.6, tl => {
-      kenburns(tl, '#title-bg', { scale: 1.24, y: 30 }, { scale: 1.03, y: 0 }, 10.6);
-      on(tl, '#title-mark', .5);
-      if (RM) ft(tl, '#title-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, .5);
-      else ft(tl, '#title-mark', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'power3.inOut' }, .5);
-      typeOn(tl, $('#title-tag'), 1.7, .03);
-      if (!RM) tl.to('#title-lock', { y: -62, scale: .86, duration: .9, ease: 'power3.inOut' }, 3.5);
-      ft(tl, '#cta', { y: 520 }, { y: 0, duration: .9, ease: 'expo.out' }, 3.7);
-      on(tl, '#cta .slam', 3.7);
-      ft(tl, '#cta .in', { yPercent: 118 }, { yPercent: 0, duration: .6, ease: 'expo.out', stagger: .12 }, 4.0);
-      ft(tl, '#cta .qr', { scale: 0, rotation: -12 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(1.8)' }, 4.25);
-      fadeUp(tl, '#cta .cta-url, #cta .cta-foot', 4.5, { d: .5, s: .15, y: 14 });
+    title: () => scene('#s-title', TITLE.len, tl => {
+      // Two full-frame cards, each line landing on its own beat.
+      const card = (sel, at, len) => {
+        on(tl, sel, at); on(tl, sel + ' .slam', at);
+        $$(sel + ' .in').forEach((line, i) => {
+          ft(tl, line, { yPercent: 118 }, { yPercent: 0, duration: .5, ease: 'expo.out' }, at + .15 + i * .55);
+          shake(tl, at + .24 + i * .55, 10 + i * 5);
+        });
+        kenburns(tl, sel + ' .slam', { scale: 1 }, { scale: 1.06 }, len, at);
+        off(tl, sel, at + len);
+      };
+      card('#title-a', 0, TITLE.b);
+      card('#title-b', TITLE.b, TITLE.logo - TITLE.b);
+
+      // The tree, and the name on its own.
+      const L = TITLE.logo, Q = L + 3.5, up = { y: -262, scale: .74 };
+      kenburns(tl, '#title-bg', { scale: 1.24, y: 30 }, { scale: 1.03, y: 0 }, TITLE.len - L, L);
+      if (RM) {
+        tl.set('#title-lock', { y: 0, scale: 1, ...NR }, L);
+        ft(tl, '#title-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, L + .3);
+        tl.set('#title-lock', { ...up, ...NR }, Q);
+      } else {
+        ft(tl, '#title-mark', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power3.inOut' }, L + .3);
+        ft(tl, '#title-lock', { y: 0, scale: .94 }, { y: 0, scale: 1.02, duration: Q - L, ease: 'none' }, L, false);
+        tl.to('#title-lock', { ...up, duration: .9, ease: 'power3.inOut' }, Q);
+      }
+
+      // The ask.
+      ft(tl, '#cta', { y: 560 }, { y: 0, duration: .9, ease: 'expo.out' }, Q + .2);
+      on(tl, '#cta .slam', Q + .2);
+      ft(tl, '#cta .in', { yPercent: 118 }, { yPercent: 0, duration: .6, ease: 'expo.out', stagger: .12 }, Q + .5);
+      ft(tl, '#cta .qr', { scale: 0, rotation: -12 }, { scale: 1, rotation: 0, duration: .6, ease: 'back.out(1.8)' }, Q + .75);
+      fadeUp(tl, '#cta .cta-url, #cta .cta-foot', Q + 1.0, { d: .5, s: .15, y: 14 });
     }),
 
     stinger: () => scene('#s-stinger', 4.2, tl => {
@@ -499,8 +523,11 @@
     wipe(at.rewards, C.sky, C.lilac, C.forest);
     dip(at.heist, .2, .25);
     shake(master, at.pitch + .02, 14);
-    dip(at.title, .5, 1.3, C.butter);
+    dip(at.title, .35, .3);
+    dip(at.title + TITLE.logo, .14, 1.2, C.butter);
     fliesTo(at.club + 6.1, 1);
+    fliesTo(at.title - .35, 0);
+    fliesTo(at.title + TITLE.logo + .3, 1);
     dip(at.stinger, .7, .01);
     fliesTo(at.stinger - .7, 0);
   }

@@ -236,7 +236,8 @@ img { display: block; -webkit-user-drag: none; }
   box-shadow: 0 0 0 8px #0d1512, 0 0 0 10px rgba(255,255,255,.16), 0 50px 90px rgba(0,0,0,.6);
   will-change: transform; visibility: hidden;
 }
-.phone img { width: 100%; height: auto; }
+/* The exported screens carry a 1px light outline; oversize the image so the frame clips it. */
+.phone img { width: calc(100% + 8px); max-width: none; height: auto; margin: -4px 0 -4px -4px; }
 .phone.p2 { left: -44px; top: 150px; width: 290px; }
 .card-float { position: absolute; left: -64px; top: 470px; width: 230px; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.55); will-change: transform; visibility: hidden; }
 .flip .card-float { left: auto; right: -70px; }
@@ -315,10 +316,11 @@ img { display: block; -webkit-user-drag: none; }
 /* ── 8 · title card ───────────────────────────────────────── */
 
 #s-title { background: var(--pink); }
-.title-shade { background: linear-gradient(to bottom, rgba(3,17,14,.9) 0%, rgba(3,17,14,.66) 30%, rgba(3,17,14,0) 60%); }
-#title-lock { position: absolute; left: 0; right: 0; top: 150px; display: flex; flex-direction: column; align-items: center; will-change: transform; }
-.wordmark.sun { width: 1040px; }
-#title-tag { margin-top: 30px; font-size: 24px; }
+.title-shade { background: radial-gradient(ellipse 80% 62% at 50% 46%, rgba(3,17,14,.86) 0%, rgba(3,17,14,.7) 55%, rgba(3,17,14,.36) 100%); }
+#title-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; will-change: transform; }
+.wordmark.sun { width: 1120px; }
+.slam .ln.pinkt { color: var(--pink); }
+.slam .ln.buttert { color: var(--butter); }
 #cta {
   position: absolute; left: 123px; right: 123px; bottom: calc(var(--bar) + 48px); padding: 38px 46px 36px 52px;
   display: flex; align-items: center; justify-content: space-between; gap: 40px;
