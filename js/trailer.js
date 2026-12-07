@@ -38,6 +38,38 @@
     });
   }
 
+  // Parody ad cards: shrink any line that is wider than its card, then the whole card if it is too tall.
+  function fitAds() {
+    const px = el => parseFloat(getComputedStyle(el).fontSize);
+    $$('#ads .ad').forEach(ad => {
+      const cs = getComputedStyle(ad);
+      const availW = ad.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const availH = ad.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const kids = Array.from(ad.children);
+      const row = cs.flexDirection === 'row';
+      if (row) {
+        const gap = parseFloat(cs.columnGap) || 0;
+        kids.forEach(k => { k.style.whiteSpace = 'nowrap'; });
+        const total = kids.reduce((w, k) => w + k.scrollWidth, 0) + gap * (kids.length - 1);
+        if (total > availW) kids.forEach(k => { k.style.fontSize = (px(k) * availW / total * .98).toFixed(1) + 'px'; });
+      } else {
+        kids.forEach(k => {
+          k.style.maxWidth = availW + 'px';
+          for (let i = 0; i < 4 && k.scrollWidth > availW + .5; i++) {
+            k.style.fontSize = (px(k) * availW / k.scrollWidth * .98).toFixed(1) + 'px';
+          }
+        });
+      }
+      const rowGap = parseFloat(cs.rowGap) || 0;
+      for (let i = 0; i < 4; i++) {
+        const h = row ? Math.max(...kids.map(k => k.offsetHeight))
+          : kids.reduce((t, k) => t + k.offsetHeight, 0) + rowGap * (kids.length - 1);
+        if (h <= availH + .5) break;
+        kids.forEach(k => { k.style.fontSize = (px(k) * availH / h * .97).toFixed(1) + 'px'; });
+      }
+    });
+  }
+
   function wrapLines() {
     $$('.slam .ln').forEach(ln => {
       const inner = document.createElement('span');
@@ -533,6 +565,7 @@
   function start() {
     fitStage();
     fitText();
+    fitAds();
     wrapLines();
     makeFlies();
     build();
