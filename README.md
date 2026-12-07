@@ -1,0 +1,57 @@
+# Indoorsy: the trailer
+
+A looping, auto-playing trailer page for Indoorsy, built for an iPad Pro in landscape. It is a web page, not a video: one HTML file, one stylesheet, one script, no build step and nothing loaded from other hosts.
+
+Running time is about 1 min 56 s, then it loops.
+
+## Put it on GitHub Pages
+
+1. Repo **Settings → Pages**.
+2. **Source:** Deploy from a branch. **Branch:** the branch that holds these files, folder `/ (root)`. Save.
+3. After a minute the page is live at `https://<owner>.github.io/indoorsy_demo/`.
+
+Pages on a private repository needs a paid GitHub plan; on a free plan the repository has to be public. Either way, a Pages site can be opened by anyone who has the URL.
+
+## Run it on the iPad
+
+1. Open the URL in Safari, then **Share → Add to Home Screen**. Launch it from the Home Screen icon: that removes Safari's bars and gives the trailer the whole display.
+2. Hold the iPad in landscape.
+3. The page asks iPadOS to keep the screen awake. For a long unattended run, also set **Settings → Display & Brightness → Auto-Lock → Never** and keep it on power.
+4. Optional, for a stand: **Settings → Accessibility → Guided Access** locks the iPad to the trailer.
+
+The page is silent by design.
+
+## Controls
+
+| Action | Touch | Keyboard |
+|---|---|---|
+| Pause / resume | tap the middle | Space |
+| Next scene | tap the right edge | → |
+| Previous scene (or restart the current one) | tap the left edge | ← |
+| Fullscreen (desktop browsers) | | F |
+
+URL options: `?scene=pitch` (or a number) starts at a scene, `?t=42` starts at a time in seconds, `?paused=1` loads paused, `?motion=full` ignores the device's Reduce Motion setting, `?motion=reduced` forces the calmer version.
+
+Scene names, in order: `rating`, `open`, `problem`, `turn`, `events`, `forum`, `moments`, `rewards`, `heist`, `pitch`, `club`, `title`, `stinger`.
+
+## Changing things
+
+- **Copy** lives in `index.html`, one `<section class="scene">` per scene. Big headlines are `<h2 class="slam" data-fit="each">` with one `<span class="ln">` per line; every line is scaled to the width in `data-w`, so a longer line simply gets smaller type.
+- **Timing and motion** live in `js/trailer.js`, one function per scene in the `scenes` object. Scene lengths are the second argument of each `scene(...)` call.
+- **Colours and layout** live in `css/trailer.css`. The stage is a fixed 1366 × 1024 canvas that is scaled to fit the screen.
+- The QR code and the address on the last card point at `https://getindoorsy.com/`. To change the QR, replace `assets/brand/qr.svg`.
+
+To preview on a computer, open `index.html` in a browser.
+
+## What is in here
+
+```
+index.html              scenes and copy
+css/trailer.css         styles
+js/trailer.js           timeline, controls, wake lock
+js/vendor/gsap/         GSAP 3.15 (core, SplitText, CustomEase)
+fonts/                  Anton, Marcellus, Red Hat Display
+assets/                 illustrations, app screens, icons, brand marks
+manifest.webmanifest    Home Screen install settings
+CREDITS.md              sources and licences
+```
