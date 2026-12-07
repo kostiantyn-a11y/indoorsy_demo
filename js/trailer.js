@@ -176,6 +176,20 @@
     if (RM) { gsap.set(el, to); return; }
     ft(tl, el, from, { ...to, duration: dur, ease: 'none' }, at, false);
   }
+  // Decode a shot's images off the main thread shortly before it appears, so a cut never waits on a decode.
+  const imgsIn = sel => $$(sel).flatMap(e => e.tagName === 'IMG' ? [e] : $$('img', e));
+  const warmNow = imgs => imgs.forEach(im => { if (im.decode) im.decode().catch(() => {}); });
+  function warm(tl, sel, at, lead = 1.2) {
+    const imgs = imgsIn(sel);
+    if (imgs.length) tl.call(warmNow, [imgs], Math.max(0, at - lead));
+  }
+  // Wordmark reveal, left to right, with transforms only: the clip box slides in while the image slides back.
+  function wipeIn(tl, mark, at, dur) {
+    if (RM) return ft(tl, mark, { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, at);
+    on(tl, mark, at);
+    ft(tl, $('.wm-clip', mark), { xPercent: -100 }, { xPercent: 0, duration: dur, ease: 'power3.inOut' }, at, false);
+    ft(tl, $('.wm-clip img', mark), { xPercent: 100 }, { xPercent: 0, duration: dur, ease: 'power3.inOut' }, at, false);
+  }
   // Every scene: visible at 0, hidden at its end, with an exact duration.
   function scene(sel, dur, build) {
     const el = $(sel), tl = T();
@@ -209,7 +223,9 @@
       subIn(tl, $('#open-l1'), 2.5);
       subOut(tl, '#open-l1', 5.75);
       // cut: inside the blanket fort
-      on(tl, '#open-b', 6.2);
+      warm(tl, '#open-b', 6.2);
+      on(tl, '#open-a', 0);
+      on(tl, '#open-b', 6.2); off(tl, '#open-a', 6.2);   // a covered shot is switched off, not just hidden behind the next
       off(tl, '#open-stamp', 6.2);
       kenburns(tl, '#open-b', { scale: 1 }, { scale: 1.08 }, 3.2, 6.2);
       kenburns(tl, '#open-b .bg', { y: -300 }, { y: -370 }, 3.2, 6.2);
@@ -272,6 +288,8 @@
       subIn(tl, $('#turn-l3'), 4.85, { s: .08 });
       // knock, knock: a pair of doors, one rap on each
       const K = 6.9;
+      warm(tl, '#turn-logo', K);
+      on(tl, '#turn-shot', 0); off(tl, '#turn-shot', K);
       on(tl, '#turn-logo', K); on(tl, '#knock', K);
       off(tl, '#turn-l3', K);
       [['.dl', K + .2, 1], ['.dr', K + .9, -1]].forEach(([d, at, dir]) => {
@@ -300,9 +318,8 @@
       // logo sting
       ft(tl, '#turn-logo .glow', { autoAlpha: 0, scale: .5 }, { autoAlpha: 1, scale: 1, duration: 2.4, ease: 'power2.out' }, O);
       ft(tl, '#turn-logo .corner', { autoAlpha: 0 }, { autoAlpha: .9, duration: .8, stagger: .08 }, O + .45);
-      on(tl, '#logo-mark', O + .45);
-      if (RM) ft(tl, '#logo-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, O + .45);
-      else ft(tl, '#logo-mark', { clipPath: 'inset(0% 100% 0% 0%)', scale: .94 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.2, ease: 'power3.inOut' }, O + .45);
+      wipeIn(tl, $('#logo-mark'), O + .45, 1.2);
+      if (!RM) ft(tl, '#logo-mark', { scale: .94 }, { scale: 1, duration: 1.2, ease: 'power3.inOut' }, O + .45, false);
       kenburns(tl, '#logo-mark', { scale: 1 }, { scale: 1.05 }, 3.7, O + 1.65);
       typeOn(tl, $('#logo-tag'), O + 1.6, .028);
       subIn(tl, $('#logo-sub'), O + 2.45);
@@ -380,6 +397,7 @@
       fadeUp(tl, '#half-src', 5.6, { d: .4, y: 0 });
       subIn(tl, $('#half-joke'), 6.9, { s: .09 });
 
+      warm(tl, '#pitch-d', 8.9);
       off(tl, '#pitch-c', 8.9); on(tl, '#pitch-d', 8.9);
       [['.t1', -3], ['.t2', 1.5], ['.t3', 3]].forEach(([s, r], i) => {
         ft(tl, '#pitch-d ' + s, { y: 1000, rotation: r * 5 }, { y: 0, rotation: r, duration: .8, ease: 'expo.out' }, 8.95 + i * .42);
@@ -410,12 +428,14 @@
       linesUp(tl, $('#club-h2'), 3.5, { s: .22 });
       shake(tl, 3.85, 10);
       // cut: overhead
+      warm(tl, '#club-b', 6.1); warm(tl, '#club-c', 9.2);
+      on(tl, '#mosaic, #club-shade', 0); off(tl, '#mosaic, #club-shade', 6.1);
       on(tl, '#club-b', 6.1); on(tl, '#club-shade2', 6.1); off(tl, '#club-h2', 6.1);
       kenburns(tl, '#club-b .bg', { scale: 1.3, rotation: 5 }, { scale: 1.12, rotation: 0 }, 3.1, 6.1);
       subIn(tl, $('#club-l1'), 6.4);
       subOut(tl, '#club-l1', 8.85);
       // cut: the table
-      on(tl, '#club-c', 9.2);
+      on(tl, '#club-c', 9.2); off(tl, '#club-b', 9.2);
       kenburns(tl, '#club-c .bg', { scale: 1.04, x: 30 }, { scale: 1.13, x: -20 }, 4.6, 9.2);
       subIn(tl, $('#club-l2'), 9.45);
       subOut(tl, '#club-l2', 11.05);
@@ -438,13 +458,13 @@
 
       // The tree, and the name on its own.
       const L = TITLE.logo, Q = L + 3.5, up = { y: -262, scale: .74 };
+      warm(tl, '#s-title', L, 1.5);
       kenburns(tl, '#title-bg', { scale: 1.24, y: 30 }, { scale: 1.03, y: 0 }, TITLE.len - L, L);
+      wipeIn(tl, $('#title-mark'), L + .3, 1.5);
       if (RM) {
         tl.set('#title-lock', { y: 0, scale: 1, ...NR }, L);
-        ft(tl, '#title-mark', { autoAlpha: 0 }, { autoAlpha: 1, duration: .6 }, L + .3);
         tl.set('#title-lock', { ...up, ...NR }, Q);
       } else {
-        ft(tl, '#title-mark', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power3.inOut' }, L + .3);
         ft(tl, '#title-lock', { y: 0, scale: .94 }, { y: 0, scale: 1.02, duration: Q - L, ease: 'none' }, L, false);
         tl.to('#title-lock', { ...up, duration: .9, ease: 'power3.inOut' }, Q);
       }
@@ -467,9 +487,10 @@
   /* ── master ────────────────────────────────────────────── */
 
   let master, marks = [];
+  const warmers = {};
 
   function build() {
-    master = gsap.timeline({ repeat: -1, paused: true, onUpdate: tick });
+    master = gsap.timeline({ repeat: -1, paused: true });
 
     const order = [
       ['rating', scenes.rating], ['open', scenes.open], ['problem', scenes.problem], ['turn', scenes.turn],
@@ -480,15 +501,27 @@
     let t = 0;
     const at = {};
     order.forEach(([name, make]) => {
-      const tl = make();
+      at[name] = t;
+      let tl;
+      // A scene that fails to build is left out; the rest of the trailer still plays.
+      try { tl = make(); } catch (err) { console.error('scene "' + name + '" skipped:', err); return; }
       master.add(tl, t);
-      at[name] = t; marks.push({ name, t });
+      marks.push({ name, t });
       t += tl.duration();
     });
+    // Each scene's images are decoded just before its cut.
+    marks.forEach(m => {
+      const imgs = imgsIn('#s-' + m.name);
+      warmers[m.name] = imgs;
+      if (imgs.length) master.call(warmNow, [imgs], Math.max(0, m.t - 1.5));
+    });
+    // Progress line: a transform on its own layer, so it costs no painting.
+    master.fromTo('#progress i', { scaleX: 0 }, { scaleX: 1, duration: t, ease: 'none', ...NR }, 0);
 
     const fade = $('#fade'), flies = $('#flies'), bars = $$('.bar');
     const wipeBars = $$('#wipe i');
-    gsap.set(wipeBars, { xPercent: -112, skewX: -12 });
+    const WX = 3060;   // off-stage on either side, in stage px
+    gsap.set(wipeBars, { x: -WX, skewX: -12, scale: 10 });
     gsap.set(bars[0], { yPercent: -100 });
     gsap.set(bars[1], { yPercent: 100 });
 
@@ -503,7 +536,7 @@
       if (RM) return dip(cut, .2, .3);
       [[2, c1], [1, c2], [0, c3]].forEach(([k, c], i) => {
         master.set(wipeBars[k], { backgroundColor: c, ...NR }, cut - .46);
-        master.fromTo(wipeBars[k], { xPercent: -112 }, { xPercent: 112, duration: .9, ease: 'power3.inOut', ...NR }, cut - .45 + i * .09);
+        master.fromTo(wipeBars[k], { x: -WX }, { x: WX, duration: .9, ease: 'power3.inOut', ...NR }, cut - .45 + i * .09);
       });
     };
     const fliesTo = (time, v) => master.to(flies, { autoAlpha: v, duration: .5 }, time);
@@ -533,9 +566,6 @@
     fliesTo(at.stinger - .7, 0);
   }
 
-  const progress = $('#progress i');
-  function tick() { progress.style.transform = 'scaleX(' + master.progress().toFixed(4) + ')'; }
-
   /* ── controls ──────────────────────────────────────────── */
 
   const toast = $('#toast');
@@ -552,6 +582,7 @@
   function jump(dir) {
     const i = current(), now = master.time();
     let k = dir > 0 ? (i + 1) % marks.length : (now - marks[i].t > 1.5 ? i : (i - 1 + marks.length) % marks.length);
+    warmNow(warmers[marks[k].name] || []);
     master.seek(marks[k].t + .001, false);
     flash(dir > 0 ? '»' : '«');
   }
@@ -606,15 +637,14 @@
     const urls = $$('#stage img').map(i => i.currentSrc || i.src).concat(['assets/brand/grain.png']);
     const images = Promise.all([...new Set(urls)].map(src => new Promise(res => {
       const im = new Image();
-      im.onload = () => (im.decode ? im.decode().catch(() => {}).then(res) : res());
-      im.onerror = res;
+      im.onload = im.onerror = res;   // fetch only: each shot is decoded just before it is shown
       im.src = src;
     })));
     const timeout = new Promise(res => setTimeout(res, 15000));
-    return Promise.race([Promise.all([fonts, images]), timeout]);
+    return Promise.race([Promise.all([fonts, images]).then(() => true), timeout]);
   }
 
-  function start() {
+  function start(complete) {
     fitStage();
     fitText();
     fitAds();
@@ -638,6 +668,27 @@
     if (params.get('paused') !== '1') master.play();
     wake();
     window.__trailer = { master, marks, duration: master.duration() };
+    // Started on the timeout with fonts still on their way: measure the headlines again once they land.
+    if (!complete && document.fonts) document.fonts.ready.then(fitText);
+    offline();
+  }
+
+  // If the page cannot start (say, a stale script against a newer page), reload once instead of
+  // sitting on the loader.
+  function failed(err) {
+    console.error('trailer failed to start:', err);
+    let again = false;
+    try { again = !sessionStorage.getItem('trailer-retry'); sessionStorage.setItem('trailer-retry', '1'); } catch (_) {}
+    if (again) location.reload();
+  }
+
+  // Keep a copy of everything this page loaded, so a reload with no network still plays.
+  function offline() {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(reg => {
+      const urls = [location.href.split(/[?#]/)[0]].concat(performance.getEntriesByType('resource').map(e => e.name));
+      reg.active.postMessage({ keep: [...new Set(urls)].filter(u => u.startsWith(location.origin)) });
+    }).catch(() => {});
   }
 
   window.addEventListener('resize', fitStage);
@@ -645,5 +696,5 @@
   window.addEventListener('pageshow', fitStage);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', fitStage);
 
-  preload().then(start);
+  preload().then(start).then(() => { try { sessionStorage.removeItem('trailer-retry'); } catch (_) {} }, failed);
 })();

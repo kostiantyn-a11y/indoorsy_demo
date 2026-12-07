@@ -198,7 +198,9 @@ img { display: block; -webkit-user-drag: none; }
 .corner.tr { right: 46px; top: calc(var(--bar) + 30px); }
 .corner.bl { left: 46px; bottom: calc(var(--bar) + 30px); transform: scaleY(-1); }
 .corner.br { right: 46px; bottom: calc(var(--bar) + 30px); transform: scaleY(-1); }
-.wordmark { width: 940px; height: auto; visibility: hidden; will-change: transform; }
+.wordmark { width: 940px; visibility: hidden; will-change: transform; }
+.wm-clip { overflow: hidden; will-change: transform; }
+.wm-clip img { width: 100%; height: auto; aspect-ratio: 2000 / 640; will-change: transform; }
 #knock { position: absolute; inset: 0; visibility: hidden; perspective: 1700px; }
 .door {
   position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; justify-content: center;
@@ -347,18 +349,19 @@ img { display: block; -webkit-user-drag: none; }
 @keyframes breath { 0%, 100% { opacity: 0; } 45%, 60% { opacity: .95; } }
 
 #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 78% at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 100%); }
-#grain { position: absolute; inset: -220px; pointer-events: none; background: url("../assets/brand/grain.png"); opacity: .55; animation: grain .9s steps(6) infinite; will-change: transform; }
+#grain { position: absolute; inset: -90px -134px 0 0; pointer-events: none; background: url("../assets/brand/grain.png"); opacity: .55; animation: grain .9s steps(6) infinite; will-change: transform; }
 @keyframes grain { to { transform: translate3d(-132px, 88px, 0); } }
 
 #wipe { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#wipe i { position: absolute; top: -12%; left: -50%; width: 200%; height: 124%; will-change: transform; } /* parked off-stage by JS */
+/* Small boxes, scaled up 10x and parked off-stage by JS: a flat colour scales for free, a 2732px layer does not. */
+#wipe i { position: absolute; left: 546.4px; top: 448.5px; width: 273.2px; height: 127px; will-change: transform; }
 #fade { position: absolute; inset: 0; background: #000; pointer-events: none; }
 
 .bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; will-change: transform; }
 .bar-top { top: 0; }
 .bar-bottom { bottom: 0; }
 #progress { position: absolute; left: 76px; right: 76px; top: 31px; height: 2px; background: rgba(255,255,255,.1); }
-#progress i { display: block; height: 100%; background: rgba(253,243,174,.55); transform-origin: 0 50%; transform: scaleX(0); }
+#progress i { display: block; height: 100%; background: rgba(253,243,174,.55); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
 
 #toast {
   position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;

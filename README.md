@@ -19,7 +19,10 @@ Pages on a private repository needs a paid GitHub plan; on a free plan the repos
 1. Open the URL in Safari, then **Share → Add to Home Screen**. Launch it from the Home Screen icon: that removes Safari's bars and gives the trailer the whole display.
 2. Hold the iPad in landscape.
 3. The page asks iPadOS to keep the screen awake. For a long unattended run, also set **Settings → Display & Brightness → Auto-Lock → Never** and keep it on power.
-4. Optional, for a stand: **Settings → Accessibility → Guided Access** locks the iPad to the trailer.
+4. Turn **Low Power Mode** off (Settings → Battery). With it on, Safari draws at half the frame rate and the motion looks choppy.
+5. Optional, for a stand: **Settings → Accessibility → Guided Access** locks the iPad to the trailer.
+
+After the trailer has loaded once with a connection, the iPad keeps a copy. If the venue Wi-Fi drops, or the page is reloaded with no network, it still plays. When there is a connection, the page always loads the latest version.
 
 The page is silent by design.
 
@@ -55,6 +58,7 @@ js/trailer.js           timeline, controls, wake lock
 js/vendor/gsap/         GSAP 3.15 (core, SplitText, CustomEase)
 fonts/                  Anton, Marcellus, Red Hat Display
 assets/                 illustrations, app screens, icons, brand marks
+sw.js                   offline copy: network first, stored copy when the network fails
 manifest.webmanifest    Home Screen install settings
 CREDITS.md              sources and licences
 ```
