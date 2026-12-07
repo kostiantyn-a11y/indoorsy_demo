@@ -6,9 +6,11 @@ Running time is about 1 min 56 s, then it loops.
 
 ## Put it on GitHub Pages
 
-1. Repo **Settings → Pages**.
-2. **Source:** Deploy from a branch. **Branch:** the branch that holds these files, folder `/ (root)`. Save.
-3. After a minute the page is live at `https://<owner>.github.io/indoorsy_demo/`.
+The workflow in `.github/workflows/pages.yml` publishes the site on every push to `main` or `claude/lucid-dijkstra-ly99ux`, and can be run by hand from the Actions tab.
+
+It needs **Settings → Pages → Source** set to **GitHub Actions**. The page is then live at `https://<owner>.github.io/indoorsy_demo/`.
+
+If a run fails with a message that the branch is not allowed to deploy, open **Settings → Environments → github-pages** and add the branch under deployment branches.
 
 Pages on a private repository needs a paid GitHub plan; on a free plan the repository has to be public. Either way, a Pages site can be opened by anyone who has the URL.
 
