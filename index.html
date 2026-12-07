@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/red-hat-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/trailer.css?v=7">
+<link rel="stylesheet" href="css/trailer.css?v=8">
 </head>
 <body>
 
@@ -215,6 +215,16 @@
     <p class="aka center" id="heist-aka"><b>a.k.a.</b> a referral she actually wants to send</p>
   </section>
 
+  <!-- 5b · THE BRIDGE: what the heist means for acquisition ─── -->
+  <section class="scene" id="s-brought">
+    <div class="panel limebg" id="brought-p">
+      <h2 class="slam forest" data-fit="each" data-w="1120" data-max="250">
+        <span class="ln">Your next player</span><span class="ln">isn't bought.</span><span class="ln turn">She's brought.</span>
+      </h2>
+      <p class="cozy mid" id="brought-sub">Finally, a player has a reason to bring the next one.</p>
+    </div>
+  </section>
+
   <!-- 6 · THE PITCH ─────────────────────────────────────────── -->
   <section class="scene" id="s-pitch">
     <div class="panel red" id="pitch-a">
@@ -232,8 +242,12 @@
       <h2 class="slam butter" id="half-h" data-fit="each" data-w="1120" data-max="210">
         <span class="ln">More than half</span><span class="ln">of mobile gamers</span><span class="ln accent">are women.</span>
       </h2>
-      <p class="cozy mid" id="half-joke">They have a club now.</p>
       <p class="source" id="half-src">PocketGamer.biz, September 2023.</p>
+      <div class="overlay" id="half-club">
+        <h2 class="slam butter" data-fit="each" data-w="1120" data-max="300">
+          <span class="ln">They have</span><span class="ln accent">a club now.</span>
+        </h2>
+      </div>
     </div>
     <div class="panel deep" id="pitch-d">
       <div class="trip t1"><img src="assets/illustrations/pillow-whispers.webp" alt=""><span>Meet her on the sofa.</span></div>
@@ -330,6 +344,6 @@
 
 <script src="js/vendor/gsap/gsap.min.js"></script>
 <script src="js/vendor/gsap/SplitText.min.js"></script>
-<script src="js/trailer.js?v=7"></script>
+<script src="js/trailer.js?v=8"></script>
 </body>
 </html>

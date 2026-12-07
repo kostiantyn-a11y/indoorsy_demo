@@ -297,7 +297,12 @@ img { display: block; -webkit-user-drag: none; }
 }
 .stripes .slam { position: relative; }
 #half-eyebrow { margin-bottom: 30px; }
-#half-joke { margin-top: 44px; color: var(--lime); font-size: 52px; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.limebg { background: var(--lime); }
+/* the highlight box belongs to the moving text, so it rises with the line instead of waiting for it */
+#brought-p .slam .ln.turn { margin-top: .05em; padding-top: 0; }
+#brought-p .slam .ln.turn > .in { color: var(--cream); background: var(--forest); padding: .09em .12em .02em; }
+#brought-sub { margin-top: 54px; color: var(--forest); font-size: 48px; }
 .trip { position: absolute; top: calc(var(--bar) + 54px); width: 370px; visibility: hidden; will-change: transform; }
 .trip.t1 { left: 98px; } .trip.t2 { left: 498px; } .trip.t3 { left: 898px; }
 .trip img { width: 370px; height: 540px; object-fit: cover; border-radius: 30px; box-shadow: 0 30px 60px rgba(0,0,0,.5); }

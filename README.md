@@ -2,7 +2,7 @@
 
 A looping, auto-playing trailer page for Indoorsy, built for an iPad Pro in landscape. It is a web page, not a video: one HTML file, one stylesheet, one script, no build step and nothing loaded from other hosts.
 
-Running time is about two minutes, then it loops.
+Running time is about two and a half minutes, then it loops.
 
 ## Put it on GitHub Pages
 
@@ -37,12 +37,12 @@ The page is silent by design.
 
 URL options: `?scene=pitch` (or a number) starts at a scene, `?t=42` starts at a time in seconds, `?paused=1` loads paused, `?motion=full` ignores the device's Reduce Motion setting, `?motion=reduced` forces the calmer version.
 
-Scene names, in order: `rating`, `open`, `problem`, `turn`, `events`, `forum`, `moments`, `rewards`, `heist`, `pitch`, `club`, `title`, `stinger`.
+Scene names, in order: `rating`, `open`, `problem`, `turn`, `events`, `forum`, `moments`, `rewards`, `heist`, `brought`, `pitch`, `club`, `title`, `stinger`.
 
 ## Changing things
 
 - **Copy** lives in `index.html`, one `<section class="scene">` per scene. Big headlines are `<h2 class="slam" data-fit="each">` with one `<span class="ln">` per line; every line is scaled to the width in `data-w`, so a longer line simply gets smaller type.
-- **Timing and motion** live in `js/trailer.js`, one function per scene in the `scenes` object. Scene lengths are the second argument of each `scene(...)` call.
+- **Timing and motion** live in `js/trailer.js`, one function per scene in the `scenes` object. Scene lengths are the second argument of each `scene(...)` call. The four app-screen slides are the exception: their length is worked out from the amount of copy on them (`readTime`), so editing that copy retimes the slide.
 - **Colours and layout** live in `css/trailer.css`. The stage is a fixed 1366 × 1024 canvas that is scaled to fit the screen.
 - After changing the stylesheet or the script, raise the `?v=` number on both in `index.html`. Browsers keep those two files for a while, and the number makes them fetch the new pair together with the new page.
 - The QR code and the address on the last card point at `https://getindoorsy.com/`. To change the QR, replace `assets/brand/qr.svg`.

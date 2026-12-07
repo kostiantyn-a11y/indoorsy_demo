@@ -202,6 +202,16 @@
 
   /* ── scenes ────────────────────────────────────────────── */
 
+  // Reading time for a slide with a headline, a paragraph and an a.k.a. line.
+  // 20 characters a second is the usual ceiling for subtitles; the headline starts landing at .6s,
+  // then a second to look at the phone and .45s for the wipe that covers the cut.
+  const CPS = 20;
+  const chars = el => el ? el.textContent.replace(/\s+/g, ' ').trim().length : 0;
+  function readTime(sel) {
+    const total = ['.slam', '.body', '.aka'].reduce((n, s) => n + chars($(sel + ' ' + s)), 0);
+    return Math.round((.6 + total / CPS + 1 + .45) * 10) / 10;
+  }
+
   // Closing sequence: card A from 0, card B from `b`, the logo on the tree from `logo`.
   const TITLE = { b: 3.0, logo: 6.1, len: 16.6 };
 
@@ -325,10 +335,15 @@
       subIn(tl, $('#logo-sub'), O + 2.45);
     }),
 
-    vignette: (sel, dur = 6.3) => scene(sel, dur, (tl, el) => {
+    // App-screen slides carry the most copy, so their length comes from the copy itself:
+    // every character on screen at a comfortable subtitle pace, plus a moment for the phone.
+    vignette: sel => scene(sel, readTime(sel), (tl, el) => {
+      const dur = readTime(sel);
       const flip = el.classList.contains('flip');
       const q = s => $$(s, el);
       const h = q('.slam')[0], n = q('.slam .ln').length;
+      // the a.k.a. is the punchline: it lands as a quick reader finishes the paragraph
+      const akaAt = 1.45 + chars(q('.body')[0]) / 26;
       kenburns(tl, q('.bg'), { scale: 1.2 }, { scale: 1.08 }, dur);
       ft(tl, q('.phone.p1'), { y: 1000, rotation: flip ? -16 : 16 }, { y: 0, rotation: flip ? 4 : -4, duration: 1.05, ease: 'expo.out' }, .12);
       if (q('.phone.p2').length) ft(tl, q('.phone.p2'), { y: 1000, rotation: -2 }, { y: 0, rotation: -12, duration: 1.15, ease: 'expo.out' }, .22);
@@ -336,13 +351,13 @@
       if (q('.card-float').length) pop(tl, q('.card-float'), 1.0, { r: flip ? 30 : -30, to: flip ? 7 : -7 });
       pop(tl, q('.prop'), .8, { r: -50, d: .8 });
       if (!RM) tl.to(q('.prop'), { y: -24, rotation: 8, duration: dur - 1.7, ease: 'sine.inOut' }, 1.6);
-      q('.react').forEach((r, i) => pop(tl, r, 1.7 + i * .55, { r: i % 2 ? 12 : -12, to: i % 2 ? 3 : -4, d: .45 }));
+      q('.react').forEach((r, i) => pop(tl, r, 1.7 + i * 1.1, { r: i % 2 ? 12 : -12, to: i % 2 ? 3 : -4, d: .45 }));
       ft(tl, q('.chip'), { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: .4, ease: 'power3.out' }, .45);
       linesUp(tl, h, .55, { s: .12 });
       shake(tl, .55 + .12 * (n - 1) + .2, 7);
       fadeUp(tl, q('.body'), 1.45);
-      fadeUp(tl, q('.aka'), 2.3, { d: .5 });
-      ft(tl, q('.aka b'), { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(2.5)' }, 2.35);
+      fadeUp(tl, q('.aka'), akaAt, { d: .5 });
+      ft(tl, q('.aka b'), { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(2.5)' }, akaAt + .05);
     }),
 
     heist: () => scene('#s-heist', 8.6, tl => {
@@ -376,7 +391,19 @@
       ft(tl, '#heist-aka b', { scale: 0 }, { scale: 1, duration: .4, ease: 'back.out(2.5)' }, 5.25);
     }),
 
-    pitch: () => scene('#s-pitch', 15.8, tl => {
+    // The bridge: what the heist means for acquisition, said before the pitch names it.
+    brought: () => scene('#s-brought', 6.6, tl => {
+      on(tl, '#brought-p', 0); on(tl, '#brought-p .slam', 0);
+      $$('#brought-p .in').forEach((line, i) => {
+        const at = .1 + i * .6 + (i === 2 ? .3 : 0);   // a held beat before the turn
+        ft(tl, line, { yPercent: 118 }, { yPercent: 0, duration: .5, ease: 'expo.out' }, at);
+        shake(tl, at + .1, i === 2 ? 18 : 9);
+      });
+      kenburns(tl, '#brought-p .slam', { scale: 1 }, { scale: 1.05 }, 6.6);
+      subIn(tl, $('#brought-sub'), 2.6, { s: .07 });
+    }),
+
+    pitch: () => scene('#s-pitch', 18.1, tl => {
       on(tl, '#pitch-a', 0);
       linesUp(tl, $('#pitch-a .slam'), .05, { s: .2 });
       shake(tl, .5, 12);
@@ -395,23 +422,32 @@
       linesUp(tl, $('#half-h'), 5.1, { s: .13 });
       shake(tl, 5.5, 8);
       fadeUp(tl, '#half-src', 5.6, { d: .4, y: 0 });
-      subIn(tl, $('#half-joke'), 6.9, { s: .09 });
+      // the stat rolls out of frame and the punchline takes its place
+      const SW = 8.3;
+      linesOut(tl, $('#half-h'), SW);
+      tl.to('#half-eyebrow, #half-src', { autoAlpha: 0, duration: .3, ease: 'power2.in' }, SW);
+      off(tl, '#half-h', SW + .5);
+      linesUp(tl, $('#half-club .slam'), SW + .42, { s: .2, d: .55 });
+      shake(tl, SW + .6, 10); shake(tl, SW + .8, 16);
+      kenburns(tl, '#half-club .slam', { scale: 1 }, { scale: 1.06 }, 2.6, SW + .42);
 
-      warm(tl, '#pitch-d', 8.9);
-      off(tl, '#pitch-c', 8.9); on(tl, '#pitch-d', 8.9);
+      const D = 11.2;   // the triptych
+      warm(tl, '#pitch-d', D);
+      off(tl, '#pitch-c', D); on(tl, '#pitch-d', D);
       [['.t1', -3], ['.t2', 1.5], ['.t3', 3]].forEach(([s, r], i) => {
-        ft(tl, '#pitch-d ' + s, { y: 1000, rotation: r * 5 }, { y: 0, rotation: r, duration: .8, ease: 'expo.out' }, 8.95 + i * .42);
-        kenburns(tl, `#pitch-d ${s} img`, { scale: 1.12 }, { scale: 1 }, 3.4, 8.95 + i * .42);
+        ft(tl, '#pitch-d ' + s, { y: 1000, rotation: r * 5 }, { y: 0, rotation: r, duration: .8, ease: 'expo.out' }, D + .05 + i * .42);
+        kenburns(tl, `#pitch-d ${s} img`, { scale: 1.12 }, { scale: 1 }, 3.4, D + .05 + i * .42);
       });
-      subIn(tl, $('#trip-line'), 10.55);
+      subIn(tl, $('#trip-line'), D + 1.65);
 
-      off(tl, '#pitch-d', 12.5); on(tl, '#pitch-e', 12.5);
-      on(tl, '#pitch-e .slam', 12.5);
+      const E = D + 3.6;   // the closer
+      off(tl, '#pitch-d', E); on(tl, '#pitch-e', E);
+      on(tl, '#pitch-e .slam', E);
       $$('#pitch-e .in').forEach((line, i) => {
-        ft(tl, line, { yPercent: 118 }, { yPercent: 0, duration: .5, ease: 'expo.out' }, 12.55 + i * .7);
-        shake(tl, 12.65 + i * .7, 10);
+        ft(tl, line, { yPercent: 118 }, { yPercent: 0, duration: .5, ease: 'expo.out' }, E + .05 + i * .7);
+        shake(tl, E + .15 + i * .7, 10);
       });
-      kenburns(tl, '#pitch-e .slam', { scale: 1 }, { scale: 1.05 }, 3.3, 12.5);
+      kenburns(tl, '#pitch-e .slam', { scale: 1 }, { scale: 1.05 }, 3.3, E);
     }),
 
     club: () => scene('#s-club', 13.8, tl => {
@@ -494,9 +530,9 @@
 
     const order = [
       ['rating', scenes.rating], ['open', scenes.open], ['problem', scenes.problem], ['turn', scenes.turn],
-      ['events', () => scenes.vignette('#s-events', 6.5)], ['forum', () => scenes.vignette('#s-forum', 6.5)],
-      ['moments', () => scenes.vignette('#s-moments', 6.3)], ['rewards', () => scenes.vignette('#s-rewards', 6.5)],
-      ['heist', scenes.heist], ['pitch', scenes.pitch], ['club', scenes.club], ['title', scenes.title], ['stinger', scenes.stinger]
+      ['events', () => scenes.vignette('#s-events')], ['forum', () => scenes.vignette('#s-forum')],
+      ['moments', () => scenes.vignette('#s-moments')], ['rewards', () => scenes.vignette('#s-rewards')],
+      ['heist', scenes.heist], ['brought', scenes.brought], ['pitch', scenes.pitch], ['club', scenes.club], ['title', scenes.title], ['stinger', scenes.stinger]
     ];
     let t = 0;
     const at = {};
